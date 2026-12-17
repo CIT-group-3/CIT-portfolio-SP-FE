@@ -1,6 +1,7 @@
 import { Card, ListGroup, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router";
 import ErrorAlert from "../components/ErrorAlert.tsx";
+import PersonImages from "../components/PersonImages.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
 import { formatLifespan } from "../models/person.ts";
 import { getPerson } from "../services/peopleService.ts";
@@ -20,7 +21,10 @@ function PersonPage() {
         <Card>
             <Card.Body>
                 <h1>{person.name}</h1>
-                {lifespan && <Card.Subtitle className="text-muted">{lifespan}</Card.Subtitle>}
+                {lifespan && <Card.Subtitle className="text-body-secondary">{lifespan}</Card.Subtitle>}
+                <div className="mt-3">
+                    <PersonImages personId={person.id} name={person.name} />
+                </div>
             </Card.Body>
 
             {person.knownFor.length > 0 && (
