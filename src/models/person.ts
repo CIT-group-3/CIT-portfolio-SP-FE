@@ -1,6 +1,5 @@
 import type { KnownForTitleDto, PersonDetailsDto } from "../types/api.ts";
 
-// The frontend's own representation of a person, independent of the API shape.
 export interface KnownForTitle {
   id: string;
   title: string;
