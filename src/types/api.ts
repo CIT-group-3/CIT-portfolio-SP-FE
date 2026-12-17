@@ -1,5 +1,5 @@
-// Copied from CIT-portfolio-SP-BE/src/dto/api.ts by `npm run sync:dto`.
-// Do not edit here: change the backend file and sync again.
+// Copy of CIT-portfolio-SP-BE/src/dto/api.ts.
+// Do not edit here: change the backend file and copy it again.
 
 // Shared API contract between the backend (SP-BE) and the frontend (SP-FE).
 // The routes use these types for every JSON response, and the frontend

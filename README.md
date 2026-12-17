@@ -25,14 +25,11 @@ The backend must be running for the frontend to get data. Its `CORS_ORIGIN` is a
 
 `src/types/api.ts` holds the types for every backend response and request body. It is a copy of `src/dto/api.ts` in [CIT-portfolio-SP-BE](https://github.com/CIT-group-3/CIT-portfolio-SP-BE), where the routes are checked against the same types.
 
-Don't edit it here. Change the backend file, merge it to `main`, then run:
+Don't edit it here. To change a type:
 
-```sh
-npm run sync:dto                  # copy from SP-BE main
-npm run sync:dto -- some-branch   # or from a backend branch, before it is merged
-```
-
-Then `npm run build` shows anything in the frontend the change breaks.
+1. Change `src/dto/api.ts` in SP-BE and merge it to `main`.
+2. Copy the whole file into `src/types/api.ts` here, below the two comment lines at the top.
+3. Run `npm run build`. It shows anything in the frontend the change breaks.
 
 ## About the project setup
 
