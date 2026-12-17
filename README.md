@@ -21,6 +21,19 @@ Read them in code with `import.meta.env.VITE_...`. `.env` is gitignored, so keys
 
 The backend must be running for the frontend to get data. Its `CORS_ORIGIN` is already set to `http://localhost:5173`.
 
+## Shared API types
+
+`src/types/api.ts` holds the types for every backend response and request body. It is a copy of `src/dto/api.ts` in [CIT-portfolio-SP-BE](https://github.com/CIT-group-3/CIT-portfolio-SP-BE), where the routes are checked against the same types.
+
+Don't edit it here. Change the backend file, merge it to `main`, then run:
+
+```sh
+npm run sync:dto                  # copy from SP-BE main
+npm run sync:dto -- some-branch   # or from a backend branch, before it is merged
+```
+
+Then `npm run build` shows anything in the frontend the change breaks.
+
 ## About the project setup
 
 Created with `npm create vite@latest -- --template react-ts` (create-vite 9.4.1), unchanged except for `.env.example` and the env lines in `.gitignore`.
