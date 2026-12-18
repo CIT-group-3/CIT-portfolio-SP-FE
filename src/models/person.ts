@@ -1,4 +1,5 @@
 import type { KnownForTitleDto, PersonDetailsDto } from "../types/api.ts";
+import { idFromUri } from "./uri.ts";
 
 export interface KnownForTitle {
   id: string;
@@ -12,11 +13,6 @@ export interface Person {
   birthYear: number | null;
   deathYear: number | null;
   knownFor: KnownForTitle[];
-}
-
-// "/people/nm0634240" -> "nm0634240"
-export function idFromUri(uri: string): string {
-  return decodeURIComponent(uri.slice(uri.lastIndexOf("/") + 1));
 }
 
 function toKnownForTitle(dto: KnownForTitleDto): KnownForTitle {
