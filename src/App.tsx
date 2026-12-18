@@ -7,6 +7,7 @@ import AuthProvider from './components/AuthProvider.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
 import MyPage from './pages/MyPage.tsx'
+import RequireAuth from './components/RequireAuth.tsx'
 
 function App() {
 
@@ -19,7 +20,11 @@ function App() {
             <Route path="/people/:id" element={<PersonPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/my-page" element={<MyPage />} />
+
+            <Route element={<RequireAuth />}>
+              <Route path="/my-page" element={<MyPage />} />
+            </Route>
+
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
