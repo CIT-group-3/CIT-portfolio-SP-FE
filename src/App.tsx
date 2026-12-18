@@ -6,6 +6,7 @@ import NotFoundPage from './pages/NotFoundPage.tsx'
 import AuthProvider from './components/AuthProvider.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
+import MyPage from './pages/MyPage.tsx'
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
             <Route path="/people/:id" element={<PersonPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/my-page" element={<MyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
