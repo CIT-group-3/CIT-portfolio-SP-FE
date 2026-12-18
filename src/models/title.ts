@@ -1,4 +1,8 @@
-import type { TitleDetailsDto, TitleRatingDto } from "../types/api.ts";
+import type {
+  TitleDetailsDto,
+  TitleRatingDto,
+  TitleSummaryDto,
+} from "../types/api.ts";
 import { idFromUri } from "./uri.ts";
 
 export interface TitleRating {
@@ -19,6 +23,25 @@ export interface Title {
   posterUrl: string | null;
   genres: string[];
   ratings: TitleRating[];
+}
+
+// Short form of a title, shown by TitleCard in lists.
+export interface TitleSummary {
+  id: string;
+  title: string;
+  releaseYear: number | null;
+  posterUrl: string | null;
+  rating: number | null;
+}
+
+export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
+  return {
+    id: idFromUri(dto.uri),
+    title: dto.title,
+    releaseYear: dto.releaseYear,
+    posterUrl: dto.poster,
+    rating: dto.rating,
+  };
 }
 
 function toTitleRating(dto: TitleRatingDto): TitleRating {

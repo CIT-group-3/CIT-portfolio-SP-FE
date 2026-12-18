@@ -1,34 +1,32 @@
 import type {
   Page as PageDto,
   PersonSearchResultDto,
-  TitleSearchResultDto,
+  TitleSummaryDto,
 } from "../types/api.ts";
 import { toPage, type Page } from "../models/page.ts";
-import {
-  toPersonSearchResult,
-  toTitleSearchResult,
-  type PersonSearchResult,
-  type TitleSearchResult,
-} from "../models/search.ts";
+import { toPersonSummary, type PersonSummary } from "../models/person.ts";
+import { toTitleSummary, type TitleSummary } from "../models/title.ts";
 import { apiGet } from "./api.ts";
+
+const PAGE_SIZE = 10;
 
 // Searches are recorded in the user's history when logged in (the cookie is sent).
 export async function searchTitles(
   query: string,
   page: number,
-): Promise<Page<TitleSearchResult>> {
-  const dto = await apiGet<PageDto<TitleSearchResultDto>>(
-    `/titles/search?q=${encodeURIComponent(query)}&page=${page}`,
+): Promise<Page<TitleSummary>> {
+  const dto = await apiGet<PageDto<TitleSummaryDto>>(
+    `/titles/search?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`,
   );
-  return toPage(dto, toTitleSearchResult);
+  return toPage(dto, toTitleSummary);
 }
 
 export async function searchPeople(
   query: string,
   page: number,
-): Promise<Page<PersonSearchResult>> {
+): Promise<Page<PersonSummary>> {
   const dto = await apiGet<PageDto<PersonSearchResultDto>>(
-    `/people/search?q=${encodeURIComponent(query)}&page=${page}`,
+    `/people/search?q=${encodeURIComponent(query)}&page=${page}&pageSize=${PAGE_SIZE}`,
   );
-  return toPage(dto, toPersonSearchResult);
+  return toPage(dto, toPersonSummary);
 }
