@@ -1,3 +1,4 @@
+
 import type { ErrorResponse } from "../types/api.ts";
 
 export class ApiError extends Error {
@@ -14,7 +15,11 @@ export class ApiError extends Error {
 
 export async function apiGet<T>(path: string): Promise<T> {
   const url = import.meta.env.VITE_API_URL + path;
-  const response = await fetch(url);
+
+  const response = await fetch(url, {
+    credentials: "include",
+  });
+
   if (!response.ok) {
     let body: ErrorResponse;
     try {
@@ -24,5 +29,22 @@ export async function apiGet<T>(path: string): Promise<T> {
     }
     throw new ApiError(response.status, body.error.code, body.error.message);
   }
+
+  return response.json();
+}
+
+export async function apiPost<T>(path: string, data: unknown): Promise<T> {
+  const response = await fetch(import.meta.env.VITE_API_URL + path, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const body = await response.json();
+    throw new ApiError(response.status, body.error.code, body.error.message);
+  }
+
   return response.json();
 }
