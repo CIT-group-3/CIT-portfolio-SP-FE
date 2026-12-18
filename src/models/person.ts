@@ -1,4 +1,8 @@
-import type { KnownForTitleDto, PersonDetailsDto } from "../types/api.ts";
+import type {
+  KnownForTitleDto,
+  PersonDetailsDto,
+  PersonSearchResultDto,
+} from "../types/api.ts";
 import { idFromUri } from "./uri.ts";
 
 export interface KnownForTitle {
@@ -13,6 +17,19 @@ export interface Person {
   birthYear: number | null;
   deathYear: number | null;
   knownFor: KnownForTitle[];
+}
+
+// Short form of a person, shown by PersonCard in lists.
+export interface PersonSummary {
+  id: string;
+  name: string;
+}
+
+export function toPersonSummary(dto: PersonSearchResultDto): PersonSummary {
+  return {
+    id: idFromUri(dto.uri),
+    name: dto.name,
+  };
 }
 
 function toKnownForTitle(dto: KnownForTitleDto): KnownForTitle {
