@@ -1,6 +1,7 @@
 import { Container, Navbar } from 'react-bootstrap'
 import { Link, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.ts'
+import SearchBar from './SearchBar.tsx'
 
 function Layout() {
 
@@ -25,6 +26,8 @@ function Layout() {
           <Navbar.Brand as={Link} to="/">
             rucMDB
           </Navbar.Brand>
+
+          <SearchBar />
 
           <div className="ms-auto d-flex align-items-center gap-3">
             {!loading && (user ? (
