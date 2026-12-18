@@ -1,13 +1,15 @@
-// Data access for The Movie Database (TMDB). Kept separate from api.ts because
-// TMDB has its own base URL, API key and error format.
+
+// Data access for The Movie Database (TMDB).
 
 const TMDB_URL = "https://api.themoviedb.org/3";
 const IMAGE_URL = "https://image.tmdb.org/t/p/w185";
+const POSTER_URL = "https://image.tmdb.org/t/p/w342";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
-// Only the fields we use from TMDB's responses.
 interface FindResponse {
   person_results: { id: number }[];
+  movie_results: { poster_path: string | null }[];
+  tv_results: { poster_path: string | null }[];
 }
 
 interface ImagesResponse {
@@ -27,15 +29,15 @@ async function tmdbGet<T>(path: string): Promise<T> {
   return response.json();
 }
 
-// IMDb id ("nm0634240") -> TMDB id (525), or null if TMDB doesn't know the person.
 async function findTmdbPersonId(imdbId: string): Promise<number | null> {
   const result = await tmdbGet<FindResponse>(
     `/find/${encodeURIComponent(imdbId)}?external_source=imdb_id`,
   );
+
   return result.person_results[0]?.id ?? null;
 }
 
-// Full URLs of the person's profile pictures; empty if TMDB has none.
+// Retrieve a person's profile pictures.
 export async function getPersonImageUrls(imdbId: string): Promise<string[]> {
   const tmdbId = await findTmdbPersonId(imdbId);
 
@@ -44,5 +46,19 @@ export async function getPersonImageUrls(imdbId: string): Promise<string[]> {
   }
 
   const images = await tmdbGet<ImagesResponse>(`/person/${tmdbId}/images`);
+
   return images.profiles.map((profile) => IMAGE_URL + profile.file_path);
+}
+
+// Retrieve a movie or TV poster using its IMDb ID.
+export async function getTitlePosterUrl(imdbId: string): Promise<string | null> {
+  const result = await tmdbGet<FindResponse>(
+    `/find/${encodeURIComponent(imdbId)}?external_source=imdb_id`,
+  );
+
+  const posterPath =
+    result.movie_results[0]?.poster_path ??
+    result.tv_results[0]?.poster_path;
+
+  return posterPath ? POSTER_URL + posterPath : null;
 }
