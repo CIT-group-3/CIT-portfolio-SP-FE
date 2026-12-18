@@ -1,32 +1,17 @@
-
-import { useEffect, useState } from 'react'
 import { Container, Navbar } from 'react-bootstrap'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
-import { apiGet, apiPost } from '../services/api'
-import type { UserDto } from '../types/api'
+import { Link, Outlet, useNavigate } from 'react-router'
+import { useAuth } from '../hooks/useAuth.ts'
 
 function Layout() {
-  const [user, setUser] = useState<UserDto | null>(null)
-  const location = useLocation()
+
+
   const navigate = useNavigate()
+  const { user, loading, logout } = useAuth()
 
-  useEffect(() => {
-    async function checkLogin() {
-      try {
-        const userData = await apiGet<UserDto>('/users/me')
-        setUser(userData)
-      } catch {
-        setUser(null)
-      }
-    }
-
-    checkLogin()
-  }, [location.pathname])
 
   async function handleLogout() {
     try {
-      await apiPost('/auth/logout', {})
-      setUser(null)
+      await logout()
       navigate('/')
     } catch {
       alert('Could not log out. Please try again.')
@@ -42,7 +27,7 @@ function Layout() {
           </Navbar.Brand>
 
           <div className="ms-auto d-flex align-items-center gap-3">
-            {user ? (
+            {!loading && (user ? (
               <>
                 <div className="d-flex align-items-center gap-2 text-white">
                   <div
@@ -81,7 +66,7 @@ function Layout() {
               >
                 Log In
               </Link>
-            )}
+            ))}
           </div>
         </Container>
       </Navbar>
