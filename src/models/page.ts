@@ -8,7 +8,7 @@ export interface Page<T> {
   totalItems: number;
 }
 
-// The caller decides how each item is mapped, e.g. toPage(dto, toTitleSearchResult).
+// The caller decides how each item is mapped, e.g. toPage(dto, toTitleSummary).
 export function toPage<Dto, T>(
   dto: PageDto<Dto>,
   mapItem: (item: Dto) => T,

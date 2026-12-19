@@ -1,5 +1,6 @@
 import { Badge, Card, Col, Image, Row, Spinner } from "react-bootstrap";
 import { useParams } from "react-router";
+import Episodes from "../components/Episodes.tsx";
 import ErrorAlert from "../components/ErrorAlert.tsx";
 import PopularActors from "../components/PopularActors.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
@@ -60,6 +61,10 @@ function TitlePage() {
 
             <div className="mt-4">
                 <PopularActors key={title.id} title={title.title} />
+            </div>
+
+            <div className="mt-4">
+                <Episodes key={title.id} titleId={title.id} />
             </div>
         </>
     );

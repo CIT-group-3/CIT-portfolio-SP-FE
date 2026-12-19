@@ -8,6 +8,7 @@ Short notes for the SP3 report: changes we made and why.
 - **SP2: optional auth on search.** `/titles/search` and `/people/search` use a new `optionalAuth` middleware instead of `requireAuth`. Search is the main feature, so it should not be hidden behind login.
 - **SP2: title details.** `GET /titles/:id` returns `genres` and `ratings` (`TitleDetailsDto`). The title page needs them. `ratings` is a list per platform (IMDb, application users), so our own users' average from `rate()` is visible (1-D.3) and no platform is hard-coded.
 - **SP2: title summaries in search.** Title search results include `releaseYear`, `poster` and IMDb `rating` (`TitleSummaryDto`), so lists can show a poster card like the wireframe.
+- **SP2: episodes.** New `GET /titles/:id/episodes` (paged, season and episode order). `EpisodeDto` extends `TitleSummaryDto` with `season` and `episode`, so an episode is shown like any other title.
 - **SP2: shared DTOs.** Added `src/dto/api.ts` as the API contract. The frontend keeps a copy in `src/types/api.ts`, so a contract change breaks the build on both sides (3-D).
 - **SP2: error details typed.** `ErrorResponse.details` is `ValidationIssue[]` instead of `unknown`, so forms can show field errors.
 
@@ -19,7 +20,7 @@ Short notes for the SP3 report: changes we made and why.
 - **Search in the URL** (`/search?q=…&peoplePage=…&titlesPage=…`) so results can be bookmarked and the back button works. People and titles are two sections, each with its own pagination.
 - **Reusable cards:** `TitleCard` (poster, title, year, rating) and `PersonCard` (round TMDB photo, name) show titles and people the same way across the site. `TitleListItem` and `PersonListItem` are the row versions (image left, text right), used for the search results as in the wireframe. Titles use the poster from our database; people get their photo from TMDB.
 - **Generic `Page<T>` model** + `toPage` and one `PaginationBar` for every paged list (3-E.3).
-- **1-D features shown:** "Popular actors" on the title page (1-D.8) and "Often works with" (co-players, 1-D.6) on the person page, each with its own pagination.
+- **1-D features shown:** "Popular actors" on the title page (1-D.8) and "Often works with" (co-players, 1-D.6) on the person page, each with its own pagination. Series also show an "Episodes" section; it is hidden for other titles.
 - **Known limitation:** the popular-actors and co-players endpoints look up the title or person by name, not id, so two titles or people with the same name get mixed results.
 - **Known limitation:** a logged-in search is logged twice (once for titles, once for people), and again when changing page, because logging happens in the SP1 search functions.
 
@@ -27,7 +28,7 @@ Short notes for the SP3 report: changes we made and why.
 
 The wireframe was a first idea. We simplified it to fit the time and a group of two:
 
-- Skipped: home page rows (top rated, trending), cast, episodes, person bio, burger menu, character names in people search results.
+- Skipped: home page rows (top rated, trending), cast, person bio, burger menu, character names in people search results.
 - Routes changed to follow the API: `/titles/:id`, `/people/:id`, `/login`, `/my-page`.
 - Added: register page, which the wireframe only had as a "sign up" button.
 
