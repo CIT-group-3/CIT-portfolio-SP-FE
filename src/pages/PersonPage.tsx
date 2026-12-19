@@ -1,5 +1,6 @@
 import { Card, ListGroup, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router";
+import CoPlayers from "../components/CoPlayers.tsx";
 import ErrorAlert from "../components/ErrorAlert.tsx";
 import PersonImages from "../components/PersonImages.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
@@ -18,28 +19,34 @@ function PersonPage() {
     const lifespan = formatLifespan(person);
 
     return (
-        <Card>
-            <Card.Body>
-                <h1>{person.name}</h1>
-                {lifespan && <Card.Subtitle className="text-body-secondary">{lifespan}</Card.Subtitle>}
-                <div className="mt-3">
-                    <PersonImages personId={person.id} name={person.name} />
-                </div>
-            </Card.Body>
+        <>
+            <Card>
+                <Card.Body>
+                    <h1>{person.name}</h1>
+                    {lifespan && <Card.Subtitle className="text-body-secondary">{lifespan}</Card.Subtitle>}
+                    <div className="mt-3">
+                        <PersonImages personId={person.id} name={person.name} />
+                    </div>
+                </Card.Body>
 
-            {person.knownFor.length > 0 && (
-                <>
-                    <Card.Header>Known for</Card.Header>
-                    <ListGroup variant="flush">
-                        {person.knownFor.map((title) => (
-                            <ListGroup.Item key={title.id}>
-                                <Link to={`/titles/${title.id}`}>{title.title}</Link>
-                            </ListGroup.Item>
-                        ))}
-                    </ListGroup>
-                </>
-            )}
-        </Card>
+                {person.knownFor.length > 0 && (
+                    <>
+                        <Card.Header>Known for</Card.Header>
+                        <ListGroup variant="flush">
+                            {person.knownFor.map((title) => (
+                                <ListGroup.Item key={title.id}>
+                                    <Link to={`/titles/${title.id}`}>{title.title}</Link>
+                                </ListGroup.Item>
+                            ))}
+                        </ListGroup>
+                    </>
+                )}
+            </Card>
+
+            <div className="mt-4">
+                <CoPlayers key={person.id} name={person.name} />
+            </div>
+        </>
     );
 }
 

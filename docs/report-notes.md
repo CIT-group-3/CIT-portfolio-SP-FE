@@ -19,6 +19,8 @@ Short notes for the SP3 report: changes we made and why.
 - **Search in the URL** (`/search?q=…&peoplePage=…&titlesPage=…`) so results can be bookmarked and the back button works. People and titles are two sections, each with its own pagination.
 - **Reusable cards:** `TitleCard` (poster, title, year, rating) and `PersonCard` (round TMDB photo, name) show titles and people the same way across the site. `TitleListItem` and `PersonListItem` are the row versions (image left, text right), used for the search results as in the wireframe. Titles use the poster from our database; people get their photo from TMDB.
 - **Generic `Page<T>` model** + `toPage` and one `PaginationBar` for every paged list (3-E.3).
+- **1-D features shown:** "Popular actors" on the title page (1-D.8) and "Often works with" (co-players, 1-D.6) on the person page, each with its own pagination.
+- **Known limitation:** the popular-actors and co-players endpoints look up the title or person by name, not id, so two titles or people with the same name get mixed results.
 - **Known limitation:** a logged-in search is logged twice (once for titles, once for people), and again when changing page, because logging happens in the SP1 search functions.
 
 ## Wireframe vs. result
@@ -31,4 +33,4 @@ The wireframe was a first idea. We simplified it to fit the time and a group of 
 
 ## Future work
 
-Similar titles, co-players, person words, structured search, account settings, deleting search history.
+Similar titles, person words, structured search, account settings, deleting search history.
