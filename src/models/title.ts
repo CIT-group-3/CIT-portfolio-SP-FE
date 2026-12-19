@@ -1,4 +1,5 @@
 import type {
+  EpisodeDto,
   TitleDetailsDto,
   TitleRatingDto,
   TitleSummaryDto,
@@ -41,6 +42,19 @@ export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
     releaseYear: dto.releaseYear,
     posterUrl: dto.poster,
     rating: dto.rating,
+  };
+}
+
+export interface Episode extends TitleSummary {
+  season: number | null;
+  episode: number | null;
+}
+
+export function toEpisode(dto: EpisodeDto): Episode {
+  return {
+    ...toTitleSummary(dto),
+    season: dto.season,
+    episode: dto.episode,
   };
 }
 

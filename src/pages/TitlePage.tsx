@@ -1,6 +1,8 @@
 import { Badge, Card, Col, Image, Row, Spinner } from "react-bootstrap";
 import { useParams } from "react-router";
+import Episodes from "../components/Episodes.tsx";
 import ErrorAlert from "../components/ErrorAlert.tsx";
+import PopularActors from "../components/PopularActors.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
 import { formatRuntime, formatYears } from "../models/title.ts";
 import { getTitle } from "../services/titleService.ts";
@@ -19,42 +21,52 @@ function TitlePage() {
         .join(" · ");
 
     return (
-        <Card>
-            <Card.Body>
-                <Row>
-                    {title.posterUrl && (
-                        <Col md={3} className="mb-3">
-                            <Image src={title.posterUrl} alt={title.title} fluid rounded />
-                        </Col>
-                    )}
-
-                    <Col>
-                        <h1>{title.title}</h1>
-                        <Card.Subtitle className="text-body-secondary">{details}</Card.Subtitle>
-
-                        {title.genres.length > 0 && (
-                            <div className="d-flex flex-wrap gap-1 mt-3">
-                                {title.genres.map((genre) => (
-                                    <Badge key={genre} bg="secondary">{genre}</Badge>
-                                ))}
-                            </div>
+        <>
+            <Card>
+                <Card.Body>
+                    <Row>
+                        {title.posterUrl && (
+                            <Col md={3} className="mb-3">
+                                <Image src={title.posterUrl} alt={title.title} fluid rounded />
+                            </Col>
                         )}
 
-                        {title.ratings.map((rating) => (
-                            <p key={rating.platform} className="mt-3 mb-0">
-                                ★ <strong>{rating.average}</strong>
-                                {rating.scale !== null && ` / ${rating.scale}`}
-                                <span className="text-body-secondary">
-                                    {" · "}{rating.votes.toLocaleString()} votes · {rating.platform}
-                                </span>
-                            </p>
-                        ))}
+                        <Col>
+                            <h1>{title.title}</h1>
+                            <Card.Subtitle className="text-body-secondary">{details}</Card.Subtitle>
 
-                        {title.plot && <p className="mt-3">{title.plot}</p>}
-                    </Col>
-                </Row>
-            </Card.Body>
-        </Card>
+                            {title.genres.length > 0 && (
+                                <div className="d-flex flex-wrap gap-1 mt-3">
+                                    {title.genres.map((genre) => (
+                                        <Badge key={genre} bg="secondary">{genre}</Badge>
+                                    ))}
+                                </div>
+                            )}
+
+                            {title.ratings.map((rating) => (
+                                <p key={rating.platform} className="mt-3 mb-0">
+                                    ★ <strong>{rating.average}</strong>
+                                    {rating.scale !== null && ` / ${rating.scale}`}
+                                    <span className="text-body-secondary">
+                                        {" · "}{rating.votes.toLocaleString()} votes · {rating.platform}
+                                    </span>
+                                </p>
+                            ))}
+
+                            {title.plot && <p className="mt-3">{title.plot}</p>}
+                        </Col>
+                    </Row>
+                </Card.Body>
+            </Card>
+
+            <div className="mt-4">
+                <PopularActors key={title.id} title={title.title} />
+            </div>
+
+            <div className="mt-4">
+                <Episodes key={title.id} titleId={title.id} />
+            </div>
+        </>
     );
 }
 
