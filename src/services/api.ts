@@ -46,8 +46,11 @@ async function request<T>(
       errorBody.error.details,
     );
   }
-  return response.json();
-}
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json();}
 
 export function apiGet<T>(path: string): Promise<T> {
   return request<T>("GET", path);
@@ -63,4 +66,8 @@ export function apiPatch<T>(path: string, body: unknown): Promise<T> {
 
 export function apiDelete<T>(path: string): Promise<T> {
   return request<T>("DELETE", path);
+}
+
+export function apiPut<T>(path: string, body: unknown): Promise<T> {
+  return request<T>("PUT", path, body);
 }
