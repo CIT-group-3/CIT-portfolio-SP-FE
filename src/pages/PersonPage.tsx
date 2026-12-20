@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import CoPlayers from "../components/CoPlayers.tsx";
 import ErrorAlert from "../components/ErrorAlert.tsx";
 import PersonImages from "../components/PersonImages.tsx";
+import BookmarkButton from "../components/BookmarkButton.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
 import { formatLifespan } from "../models/person.ts";
 import { getPerson } from "../services/peopleService.ts";
@@ -22,7 +23,10 @@ function PersonPage() {
         <>
             <Card>
                 <Card.Body>
-                    <h1>{person.name}</h1>
+                    <div className="d-flex align-items-center flex-wrap gap-3">
+                        <h1 className="mb-0">{person.name}</h1>
+                        <BookmarkButton id={person.id} kind="person" />
+                    </div>
                     {lifespan && <Card.Subtitle className="text-body-secondary">{lifespan}</Card.Subtitle>}
                     <div className="mt-3">
                         <PersonImages personId={person.id} name={person.name} />

@@ -1,9 +1,7 @@
 
 import { useEffect, useState } from 'react'
-import {
-  getPersonImageUrls,
-  getTitlePosterUrl,
-} from '../services/tmdbService'
+import { getPersonImageUrls } from '../services/tmdbService'
+import { getTitle } from '../services/titleService'
 
 interface CarouselImageProps {
   id: string
@@ -12,32 +10,44 @@ interface CarouselImageProps {
 }
 
 function CarouselImage({ id, name, type }: CarouselImageProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  const [imageData, setImageData] = useState<{
+    id: string
+    url: string | null
+  } | null>(null)
 
   useEffect(() => {
     let cancelled = false
 
     async function loadImage() {
       try {
+        let url: string | null
+
         if (type === 'person') {
           const urls = await getPersonImageUrls(id)
-          if (!cancelled) setImageUrl(urls[0] ?? null)
+          url = urls[0] ?? null
         } else {
-          const url = await getTitlePosterUrl(id)
-          if (!cancelled) setImageUrl(url)
+          const title = await getTitle(id)
+          url = title.posterUrl
+        }
+
+        if (!cancelled) {
+          setImageData({ id, url })
         }
       } catch {
-        if (!cancelled) setImageUrl(null)
+        if (!cancelled) {
+          setImageData({ id, url: null })
+        }
       }
     }
 
-    setImageUrl(null)
     loadImage()
 
     return () => {
       cancelled = true
     }
   }, [id, type])
+
+  const imageUrl = imageData?.id === id ? imageData.url : null
 
   return (
     <div className={`carousel-image-container ${type}`}>
@@ -46,7 +56,7 @@ function CarouselImage({ id, name, type }: CarouselImageProps) {
           src={imageUrl}
           alt={name}
           className="carousel-image"
-          onError={() => setImageUrl(null)}
+          onError={() => setImageData({ id, url: null })}
         />
       ) : (
         <div className="carousel-image-placeholder">

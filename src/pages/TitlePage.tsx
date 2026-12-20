@@ -3,6 +3,8 @@ import { useParams } from "react-router";
 import Episodes from "../components/Episodes.tsx";
 import ErrorAlert from "../components/ErrorAlert.tsx";
 import PopularActors from "../components/PopularActors.tsx";
+import BookmarkButton from "../components/BookmarkButton.tsx";
+import TitleRating from "../components/TitleRating.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
 import { formatRuntime, formatYears } from "../models/title.ts";
 import { getTitle } from "../services/titleService.ts";
@@ -32,7 +34,7 @@ function TitlePage() {
                         )}
 
                         <Col>
-                            <h1>{title.title}</h1>
+                            <h1>{title.title}</h1>                           
                             <Card.Subtitle className="text-body-secondary">{details}</Card.Subtitle>
 
                             {title.genres.length > 0 && (
@@ -54,6 +56,8 @@ function TitlePage() {
                             ))}
 
                             {title.plot && <p className="mt-3">{title.plot}</p>}
+                            <BookmarkButton id={title.id} kind="media" />
+                            <TitleRating titleId={title.id} />
                         </Col>
                     </Row>
                 </Card.Body>
