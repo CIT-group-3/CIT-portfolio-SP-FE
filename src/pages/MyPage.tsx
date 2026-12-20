@@ -113,7 +113,7 @@ function MyPage() {
                 <strong>{entry.query || 'Empty search'}</strong>
                 <small className="text-muted">
                   {entry.searchedAt
-                    ? new Date(entry.searchedAt).toLocaleString()
+                    ? new Date(entry.searchedAt).toLocaleDateString()
                     : ''}
                 </small>
               </li>
