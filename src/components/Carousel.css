@@ -121,3 +121,10 @@
   color: #e0a800;
   margin-top: 0.5rem;
 }
+.my-carousel-item {
+  transition: transform 0.2s ease;
+}
+
+.my-carousel-item:hover {
+  transform: translateY(-4px);
+}
