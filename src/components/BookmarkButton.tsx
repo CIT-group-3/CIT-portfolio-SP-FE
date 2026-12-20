@@ -1,101 +1,63 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Button } from "react-bootstrap";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { useAsync } from "../hooks/useAsync.ts";
 import { useAuth } from "../hooks/useAuth.ts";
-import { apiDelete, apiGet, apiPost } from "../services/api.ts";
-import type {
-    Page,
-    TitleBookmarkDto,
-    PersonBookmarkDto,
-} from "../types/api.ts";
+import {
+    addBookmark,
+    isBookmarked,
+    removeBookmark,
+    type BookmarkKind,
+} from "../services/bookmarkService.ts";
 
 interface BookmarkButtonProps {
     id: string;
-    kind: "media" | "person";
+    kind: BookmarkKind;
 }
 
 function BookmarkButton({ id, kind }: BookmarkButtonProps) {
     const { user, loading: authLoading } = useAuth();
-    const [bookmarked, setBookmarked] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        if (!user) return;
-
-        let ignore = false;
-
-        async function checkBookmark() {
-            try {
-                const path = kind === "media"
-                    ? "/users/me/bookmarks/media?page=1&pageSize=100"
-                    : "/users/me/bookmarks/people?page=1&pageSize=100";
-
-                if (kind === "media") {
-                    const result = await apiGet<Page<TitleBookmarkDto>>(path);
-                    const exists = result.items.some(
-                        (item) => item.title.uri.endsWith(`/${id}`)
-                    );
-                    if (!ignore) setBookmarked(exists);
-                } else {
-                    const result = await apiGet<Page<PersonBookmarkDto>>(path);
-                    const exists = result.items.some(
-                        (item) => item.person.uri.endsWith(`/${id}`)
-                    );
-                    if (!ignore) setBookmarked(exists);
-                }
-            } catch {
-                if (!ignore) setError("Could not check bookmark status.");
-            }
-        }
-
-        checkBookmark();
-
-        return () => {
-            ignore = true;
-        };
-    }, [id, kind, user]);
-
-    async function toggleBookmark() {
-        setLoading(true);
-        setError("");
-
-        try {
-            if (bookmarked) {
-                const path = kind === "media"
-                    ? `/users/me/bookmarks/media/${id}`
-                    : `/users/me/bookmarks/people/${id}`;
-
-                await apiDelete<void>(path);
-                setBookmarked(false);
-            } else {
-                const path = kind === "media"
-                    ? "/users/me/bookmarks/media"
-                    : "/users/me/bookmarks/people";
-
-                const body = kind === "media"
-                    ? { mediaId: id }
-                    : { personId: id };
-
-                await apiPost(path, body);
-                setBookmarked(true);
-            }
-        } catch {
-            setError("Could not update bookmark. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    }
+    const location = useLocation();
 
     if (authLoading) return null;
 
     if (!user) {
         return (
             <p className="mt-3">
-                <Link to="/login">Log in</Link> to bookmark this {kind === "media" ? "title" : "person"}.
+                <Link to="/login" state={{ from: location }}>Log in</Link> to bookmark this {kind === "media" ? "title" : "person"}.
             </p>
         );
+    }
+
+    // key resets the button when you go to another title or person.
+    return <ToggleBookmark key={`${kind}|${id}`} id={id} kind={kind} />;
+}
+
+function ToggleBookmark({ id, kind }: BookmarkButtonProps) {
+    const { data: initial, loading } = useAsync(() => isBookmarked(kind, id), `${kind}|${id}`);
+    // null until the user has clicked; then it overrides the loaded value.
+    const [clicked, setClicked] = useState<boolean | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+
+    const bookmarked = clicked ?? initial ?? false;
+
+    async function toggleBookmark() {
+        setSaving(true);
+        setError("");
+
+        try {
+            if (bookmarked) {
+                await removeBookmark(kind, id);
+            } else {
+                await addBookmark(kind, id);
+            }
+            setClicked(!bookmarked);
+        } catch {
+            setError("Could not update bookmark. Please try again.");
+        } finally {
+            setSaving(false);
+        }
     }
 
     return (
@@ -103,13 +65,9 @@ function BookmarkButton({ id, kind }: BookmarkButtonProps) {
             <Button
                 variant={bookmarked ? "success" : "outline-primary"}
                 onClick={toggleBookmark}
-                disabled={loading}
+                disabled={loading || saving}
             >
-                {loading
-                    ? "Please wait..."
-                    : bookmarked
-                        ? "✓ Bookmarked"
-                        : "☆ Bookmark"}
+                {saving ? "Please wait..." : bookmarked ? "✓ Bookmarked" : "☆ Bookmark"}
             </Button>
 
             {error && <Alert variant="danger" className="mt-2">{error}</Alert>}
