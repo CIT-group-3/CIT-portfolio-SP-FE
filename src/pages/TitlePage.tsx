@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { Badge, Card, Col, Image, Row, Spinner } from "react-bootstrap";
 import { useParams } from "react-router";
 import Episodes from "../components/Episodes.tsx";
 import ErrorAlert from "../components/ErrorAlert.tsx";
 import PopularActors from "../components/PopularActors.tsx";
 import BookmarkButton from "../components/BookmarkButton.tsx";
-import TitleRating from "../components/TitleRating.tsx";
+import RateTitle from "../components/RateTitle.tsx";
 import { useAsync } from "../hooks/useAsync.ts";
 import { formatRuntime, formatYears } from "../models/title.ts";
 import { getTitle } from "../services/titleService.ts";
@@ -12,7 +13,9 @@ import { getTitle } from "../services/titleService.ts";
 function TitlePage() {
     // The route is "titles/:id", so id is always present here.
     const { id } = useParams();
-    const { data: title, loading, error } = useAsync(() => getTitle(id!), id!);
+    // Counting up reloads the title, e.g. to show the new average after rating it.
+    const [reloads, setReloads] = useState(0);
+    const { data: title, loading, error } = useAsync(() => getTitle(id!), `${id}|${reloads}`);
 
     if (loading) return <Spinner animation="border" role="status" />;
     if (error) return <ErrorAlert error={error} notFoundMessage="Title not found" />;
@@ -34,7 +37,7 @@ function TitlePage() {
                         )}
 
                         <Col>
-                            <h1>{title.title}</h1>                           
+                            <h1>{title.title}</h1>
                             <Card.Subtitle className="text-body-secondary">{details}</Card.Subtitle>
 
                             {title.genres.length > 0 && (
@@ -57,7 +60,7 @@ function TitlePage() {
 
                             {title.plot && <p className="mt-3">{title.plot}</p>}
                             <BookmarkButton id={title.id} kind="media" />
-                            <TitleRating titleId={title.id} />
+                            <RateTitle titleId={title.id} onSaved={() => setReloads(reloads + 1)} />
                         </Col>
                     </Row>
                 </Card.Body>
