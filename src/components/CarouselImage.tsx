@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react'
+import { useAsync } from '../hooks/useAsync'
 import { getPersonImageUrls } from '../services/tmdbService'
 import { getTitle } from '../services/titleService'
 
@@ -9,55 +8,24 @@ interface CarouselImageProps {
   type: 'person' | 'title'
 }
 
+// Person photo from TMDB, or the title's poster from our database.
+async function loadImageUrl(id: string, type: 'person' | 'title'): Promise<string | null> {
+  if (type === 'person') {
+    const urls = await getPersonImageUrls(id)
+    return urls[0] ?? null
+  }
+
+  const title = await getTitle(id)
+  return title.posterUrl
+}
+
 function CarouselImage({ id, name, type }: CarouselImageProps) {
-  const [imageData, setImageData] = useState<{
-    id: string
-    url: string | null
-  } | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadImage() {
-      try {
-        let url: string | null
-
-        if (type === 'person') {
-          const urls = await getPersonImageUrls(id)
-          url = urls[0] ?? null
-        } else {
-          const title = await getTitle(id)
-          url = title.posterUrl
-        }
-
-        if (!cancelled) {
-          setImageData({ id, url })
-        }
-      } catch {
-        if (!cancelled) {
-          setImageData({ id, url: null })
-        }
-      }
-    }
-
-    loadImage()
-
-    return () => {
-      cancelled = true
-    }
-  }, [id, type])
-
-  const imageUrl = imageData?.id === id ? imageData.url : null
+  const { data: imageUrl } = useAsync(() => loadImageUrl(id, type), `${type}|${id}`)
 
   return (
     <div className={`carousel-image-container ${type}`}>
       {imageUrl ? (
-        <img
-          src={imageUrl}
-          alt={name}
-          className="carousel-image"
-          onError={() => setImageData({ id, url: null })}
-        />
+        <img src={imageUrl} alt={name} className="carousel-image" />
       ) : (
         <div className="carousel-image-placeholder">
           <span>{name}</span>
