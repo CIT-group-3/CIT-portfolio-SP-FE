@@ -1,6 +1,4 @@
-
 import { Alert, Spinner } from "react-bootstrap";
-import { Link } from "react-router";
 import Carousel from "../components/Carousel.tsx";
 import TitleCard from "../components/TitleCard.tsx";
 import PersonCard from "../components/PersonCard.tsx";
