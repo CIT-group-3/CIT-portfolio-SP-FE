@@ -9,7 +9,7 @@ import {
   type PersonBookmark,
   type TitleBookmark,
 } from "../models/bookmark.ts";
-import { ApiError, apiDelete, apiGet, apiPost } from "./api.ts";
+import { apiDelete, apiGet, apiPost } from "./api.ts";
 
 export type BookmarkKind = "media" | "person";
 
@@ -27,17 +27,15 @@ export async function getPersonBookmarks(): Promise<PersonBookmark[]> {
   return dto.items.map(toPersonBookmark);
 }
 
-// The backend answers 404 when the title or person is not bookmarked.
+// Only checks the newest 100 bookmarks (the backend's max page size).
 export async function isBookmarked(kind: BookmarkKind, id: string): Promise<boolean> {
-  try {
-    await apiGet(`${bookmarksPath(kind)}/${encodeURIComponent(id)}`);
-    return true;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return false;
-    }
-    throw error;
+  if (kind === "media") {
+    const dto = await apiGet<PageDto<TitleBookmarkDto>>("/users/me/bookmarks/media?pageSize=100");
+    return dto.items.some((item) => toTitleBookmark(item).id === id);
   }
+
+  const dto = await apiGet<PageDto<PersonBookmarkDto>>("/users/me/bookmarks/people?pageSize=100");
+  return dto.items.some((item) => toPersonBookmark(item).id === id);
 }
 
 export async function addBookmark(kind: BookmarkKind, id: string): Promise<void> {
