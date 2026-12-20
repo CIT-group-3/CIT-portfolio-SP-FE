@@ -28,11 +28,24 @@ function RateTitle({ titleId, onSaved }: RateTitleProps) {
     return <RatingButton key={titleId} titleId={titleId} onSaved={onSaved} />;
 }
 
+// Loads the user's rating, then shows the button.
 function RatingButton({ titleId, onSaved }: RateTitleProps) {
-    const { data: loadedRating } = useAsync(() => getMyRating(titleId), titleId);
-    // The saved rating: null until the user saves; then it overrides the loaded value.
-    const [newRating, setNewRating] = useState<number | null>(null);
-    const savedRating = newRating ?? loadedRating ?? null;
+    const { data, loading } = useAsync(() => getMyRating(titleId), titleId);
+
+    if (loading) {
+        return <Button className="mt-3" variant="outline-warning" disabled>☆ Rate this title</Button>;
+    }
+
+    return <RatingControl titleId={titleId} onSaved={onSaved} initialRating={data ?? null} />;
+}
+
+interface RatingControlProps extends RateTitleProps {
+    // null if the user has not rated the title yet.
+    initialRating: number | null;
+}
+
+function RatingControl({ titleId, onSaved, initialRating }: RatingControlProps) {
+    const [savedRating, setSavedRating] = useState(initialRating);
 
     // The stars picked in the modal. Only saved when the user clicks "Save rating".
     const [selected, setSelected] = useState(0);
@@ -58,7 +71,7 @@ function RatingButton({ titleId, onSaved }: RateTitleProps) {
             } else {
                 await updateRating(titleId, selected);
             }
-            setNewRating(selected);
+            setSavedRating(selected);
             setShowModal(false);
             onSaved();
         } catch {

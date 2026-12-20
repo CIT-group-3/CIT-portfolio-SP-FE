@@ -33,14 +33,25 @@ function BookmarkButton({ id, kind }: BookmarkButtonProps) {
     return <ToggleBookmark key={`${kind}|${id}`} id={id} kind={kind} />;
 }
 
+// Loads whether it is bookmarked, then shows the button.
 function ToggleBookmark({ id, kind }: BookmarkButtonProps) {
-    const { data: initial, loading } = useAsync(() => isBookmarked(kind, id), `${kind}|${id}`);
-    // null until the user has clicked; then it overrides the loaded value.
-    const [clicked, setClicked] = useState<boolean | null>(null);
+    const { data, loading } = useAsync(() => isBookmarked(kind, id), `${kind}|${id}`);
+
+    if (loading) {
+        return <Button className="mt-3" variant="outline-primary" disabled>☆ Bookmark</Button>;
+    }
+
+    return <BookmarkToggleButton id={id} kind={kind} initialBookmarked={data ?? false} />;
+}
+
+interface BookmarkToggleButtonProps extends BookmarkButtonProps {
+    initialBookmarked: boolean;
+}
+
+function BookmarkToggleButton({ id, kind, initialBookmarked }: BookmarkToggleButtonProps) {
+    const [bookmarked, setBookmarked] = useState(initialBookmarked);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-
-    const bookmarked = clicked ?? initial ?? false;
 
     async function toggleBookmark() {
         setSaving(true);
@@ -52,7 +63,7 @@ function ToggleBookmark({ id, kind }: BookmarkButtonProps) {
             } else {
                 await addBookmark(kind, id);
             }
-            setClicked(!bookmarked);
+            setBookmarked(!bookmarked);
         } catch {
             setError("Could not update bookmark. Please try again.");
         } finally {
@@ -65,7 +76,7 @@ function ToggleBookmark({ id, kind }: BookmarkButtonProps) {
             <Button
                 variant={bookmarked ? "success" : "outline-primary"}
                 onClick={toggleBookmark}
-                disabled={loading || saving}
+                disabled={saving}
             >
                 {saving ? "Please wait..." : bookmarked ? "✓ Bookmarked" : "☆ Bookmark"}
             </Button>
